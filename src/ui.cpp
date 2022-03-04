@@ -191,7 +191,7 @@ void MazeUI::showScreen(int type, void *data) {
       if (!data) return;
       createRoomField((Room*)data);
       sprintf(descr,    "Traversing the maze...");
-      sprintf(controls, "Move w/a/s/d%sUse e%sLook space%sQuit q", m_sep, m_sep, m_sep);
+      sprintf(controls, "Move w/a/s/d%sUse e%sLook space%sInv i%sQuit q", m_sep, m_sep, m_sep, m_sep);
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "gold: %3d", m_player->getGold());
       field = m_roomField;
@@ -200,7 +200,7 @@ void MazeUI::showScreen(int type, void *data) {
     if (!data) return;
       createInvField((unsigned int*)data);
       sprintf(descr,    "Inventory");
-      sprintf(controls, "Close i%sQuit q", m_sep);
+      sprintf(controls, "Close i/enter%sQuit q", m_sep);
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "gold: %3d", m_player->getGold());
       field = m_inventoryField;
@@ -208,7 +208,7 @@ void MazeUI::showScreen(int type, void *data) {
     case EScreenFight:
       if (!data) break;
       sprintf(descr,    "A FIGHT! Against who? %s!", ((Monster*)data)->represent());
-      sprintf(controls, "Attack e%sRun Away r", m_sep);
+      sprintf(controls, "Attack e%sRun Away r%sInv i", m_sep, m_sep);
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "monster health: %3d", ((Monster*)data)->getHealth());
       field = m_fightField;

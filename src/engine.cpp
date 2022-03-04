@@ -229,6 +229,7 @@ int MazeEngine::showInv() {
     act = getInput();
     switch (act) {
       case EInventory: show = false; break;
+      case ENextLevel:  show = false; break;
       case EQuit:       return 0;
       case EScrollDown: ++idx; break;
       case EScrollUp:   if (idx) --idx; break;
