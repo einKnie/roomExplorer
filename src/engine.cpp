@@ -136,6 +136,11 @@ int MazeEngine::runGame() {
 
     // single level
     do {
+      // remove any old highlighting on any event
+      m_log->debug("action: %d", action);
+      if (action != EActionNone)
+        m_ui->setHighlight(false);
+
       m_log->debug("current state: %d", (int)state);
       switch (state) {
         case SStart:
@@ -276,6 +281,9 @@ gameState_e MazeEngine::showWin() {
 gameState_e MazeEngine::runIdle(action_e action, Room **room) {
   gameState_e state = SIdle;
 
+  // start highlight for any action
+  m_ui->setHighlight(true);
+
   // handle action
   direction_e dir = getMovDirFromAction(action);
   if (dir != ENone) {
@@ -386,6 +394,10 @@ gameState_e MazeEngine::runFight(action_e action, Room **room) {
     round = 0;
     m_ui->removeLogLine(); // remove the "[enter to continue]" from regular log
     m_ui->addFightLine("[enter to continue]");
+
+    // show the room's intro again after the fight ends
+    m_ui->setHighlight(true);
+    m_ui->addLogLine((*room)->getEntry());
 
     if (!mon->isAlive()) {
       m_ui->addLogLine("You should look around again, in case the monster dropped something!");

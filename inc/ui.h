@@ -57,6 +57,11 @@ private:
 
   static const int CMaxSplitLines           = 10;   ///< max number of lines to split long text into
 
+  static const int CHighlightWidth          = 10;   ///< chars needed for color highlight
+
+  static char CHighlightStart[CHighlightWidth];
+  static char CHighlightStop[CHighlightWidth];
+
   static char m_startField  [][CMaxInvWidth];       ///< field for start screen
   static char m_endField    [][CMaxInvWidth];       ///< field for end/win/loss screen
   static char m_monsterField[][CMaxInvWidth];       ///< field for monster image
@@ -89,6 +94,8 @@ private:
   unsigned int m_monsterWidth;
   unsigned int m_logWidth;      ///< max width of the log field
   unsigned int m_fightWidth;    ///< max width of fight log field
+
+  bool m_highlight;             ///< highlight lines while this is true
 
   /// @brief Prepare the terminal for the game
   /// @rturn 1 on success, 0 on failure
@@ -160,6 +167,9 @@ public:
   /// @param data optional data, depend on type of screen
   void showScreen(int type, void *data = NULL);
 
+  /// @brief Enable log highlighting
+  /// @param en enable or disable
+  void setHighlight(bool en);
 };
 
 #endif //_MAZE_UI_H_

@@ -73,6 +73,9 @@ char MazeUI::m_monsterField[][CMaxInvWidth] = {
 char MazeUI::m_itemStats[] =  "DMG | MOOD | HEL";
 char MazeUI::m_sep[] = " | ";
 
+char MazeUI::CHighlightStart[] = "\033[0;31m";
+char MazeUI::CHighlightStop[] = "\033[0m";
+
 // default constructor
 MazeUI::MazeUI(Logger *log, Player *player) {
   m_log = log;
@@ -273,12 +276,18 @@ void MazeUI::showScreen(int type, void *data) {
 
     if (type == EScreenRoom) {
 
+      // length of remaining space in logfield after logline
+      int loglen = m_logWidth - strlen(m_logField[i]);
+      if (strstr(m_logField[i], CHighlightStart)) {
+        loglen = m_logWidth - strlen(m_logField[i]) + strlen(CHighlightStart) + strlen(CHighlightStop);
+      }
+
       if ( (((CMaxUiHeight - ROOM_HEIGHT) / 2) > i) ||
            (((CMaxUiHeight - ROOM_HEIGHT) / 2) + ROOM_HEIGHT) < i) {
              printf("%s%*.*s%s%s%*.*s%s\n", m_sep, m_roomWidth, m_roomWidth,
                                             m_space, m_sep,m_logField[i],
-                                            (int)(m_logWidth - strlen(m_logField[i])),
-                                            (int)(m_logWidth - strlen(m_logField[i])),
+                                            loglen,
+                                            loglen,
                                             m_space, m_sep);
              continue;
       }
@@ -293,8 +302,8 @@ void MazeUI::showScreen(int type, void *data) {
 
       printf("%s%s%*.*s%s%s%*.*s%s\n", m_sep, line, padlen_post, padlen_post,
                                        m_space, m_sep, m_logField[i],
-                                       (int)(m_logWidth - strlen(m_logField[i])),
-                                       (int)(m_logWidth - strlen(m_logField[i])),
+                                       loglen,
+                                       loglen,
                                        m_space, m_sep);
       j++;
 
@@ -531,6 +540,14 @@ void MazeUI::addLogLine(const char* line) {
     return;
   }
 
+  char l[CMaxInvWidth] = {'\0'};
+  if (m_highlight) {
+    // surround line with color prompt
+    snprintf(l, CMaxInvWidth, "%s%s%s", CHighlightStart, line, CHighlightStop);
+  } else {
+    memcpy(l, line, CMaxInvWidth);
+  }
+
   if (m_logLines >= CMaxUiHeight) {
     m_logLines = CMaxUiHeight - 1;
     // move all lines one up
@@ -539,7 +556,31 @@ void MazeUI::addLogLine(const char* line) {
     }
   }
 
-  memcpy(m_logField[m_logLines++], line, CMaxLogWidth);
+  memcpy(m_logField[m_logLines++], l, CMaxLogWidth);
+}
+
+void MazeUI::setHighlight(bool en) {
+
+  if (en) {
+    // nothing to do
+  } else {
+    // remove hightlight from all previous lines
+    // have to remove the color prompt and move the actual line
+    // content back so it starts at the beginning
+    // ... can i memmove overlapping areas? apparently, yes: https://man7.org/linux/man-pages/man3/memmove.3.html
+    for (int i = m_logLines; i >= 0; i--) {
+      // check first if line contains color prompt
+      if (strstr(m_logField[i], CHighlightStart)) {
+        size_t startpos = strlen(CHighlightStart);
+        size_t len = strlen(m_logField[i]) - startpos - strlen(CHighlightStop);
+
+        memmove(&m_logField[i][0], &m_logField[i][startpos], len);
+        m_logField[i][len] = '\0';
+      }
+    }
+  }
+
+  m_highlight = en;
 }
 
 void MazeUI::removeLogLine() {
