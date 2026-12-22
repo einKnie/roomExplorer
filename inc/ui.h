@@ -11,15 +11,16 @@
  *  | |____ >  <| |_) | | (_) | | |  __/ |
  *  |______/_/\_\ .__/|_|\___/|_|  \___|_|
  *              | | <einKnie@gmx.at>
- *              |_| v0.1
+ *              |_| v0.2
  *****************************************************************************/
 #ifndef _MAZE_UI_H_
 #define _MAZE_UI_H_
 
-#include <termios.h>
-#include "roomExplorer.h"
 #include "player.h"
 #include "room.h"
+#include "roomExplorer.h"
+#include "textField.h"
+#include <termios.h>
 
 #define ARROWKEY '\033'  ///< macro to detect arrow key presses
 
@@ -42,13 +43,12 @@ private:
 
   static const int CMinScreenWidth          = 80;
   static const int CMaxBufLen               = 500;  ///< max buffer length for logs
-  static const int CMaxInvWidth             = 100;  ///< max inventory width
-  static const int CMaxTextLen              = 100;  ///< max length of any text in output
-  static const int CMaxLogWidth             = 50;   ///< max length of log output
-  static const int CMaxControlLen           = 50;   ///< max length of controls field
+  static const int CMaxInvWidth             = UI_MAX_TEXT_LEN;  ///< max inventory width
+  static const int CMaxTextLen              = UI_MAX_TEXT_LEN;  ///< max length of any text in output
+  static const int CMaxControlLen           = 60;   ///< max length of controls field
   static const int CMaxInfoLen              = 30;   ///< max length of info field
   static const int CMaxItemName             = 80;   ///< max item name len per line in inventory
-  static const int CMaxUiHeight             = 20;   ///< max lines of fight text before scrolling up
+  static const int CMaxUiHeight             = UI_MAX_HEIGHT;   ///< max lines of fight text before scrolling up
   static const int CMaxInvHeight            = CMaxUiHeight - 2;
   static const int CMaxRoomHeight           = 20;   ///< max height of a room
   static const int CSepWidth                = 3;    ///< width of the separator in output
@@ -74,16 +74,17 @@ private:
   char m_fightField    [CMaxUiHeight][CMaxInvWidth];    ///< scroll text for fight screen
   char m_inventoryField[CMaxUiHeight][CMaxInvWidth];    ///< inventory field
   char m_roomField     [CMaxRoomHeight][CMaxInvWidth];  ///< room field
-  char m_logField      [CMaxUiHeight][CMaxLogWidth];    ///< scroll text for log screen
   char m_startFieldFade[CMaxUiHeight][CMaxInvWidth];    ///< experimental, fade-in start screen
   char m_itemList      [CMaxUiHeight * CMaxSplitLines * CMaxItems][CMaxInvWidth];
+
+  // char (*m_pMonsterField)[CMaxInvWidth] = m_monsterField;
+  TextField *m_logField;
 
   Logger *m_log;                ///< logger
   Player *m_player;             ///< player class
 
   struct termios m_orig;        ///< original terminal settings
 
-  unsigned int m_logLines;      ///< current lines of output in log screen
   unsigned int m_fightLines;    ///< current lines of output in fight screen
   unsigned int m_inventoryLen;  ///< current number of items in inventory
 
@@ -94,8 +95,6 @@ private:
   unsigned int m_monsterWidth;
   unsigned int m_logWidth;      ///< max width of the log field
   unsigned int m_fightWidth;    ///< max width of fight log field
-
-  bool m_highlight;             ///< highlight lines while this is true
 
   /// @brief Prepare the terminal for the game
   /// @rturn 1 on success, 0 on failure
