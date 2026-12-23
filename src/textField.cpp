@@ -15,26 +15,43 @@
  *****************************************************************************/
 #include "textField.h"
 
-char TextField::CHighlightStart[] = COLOR_BLUE;
-char TextField::CHighlightStop[] = "\033[0m";
+char CColorEnd[] = "\033[0m";
 
+textcolor_e nextColor(textcolor_e color) {
+  switch(color) {
+    case EUnderlined: return EBlack; break;
+    case EBlack: return ERed; break;
+    case ERed: return EGreen; break;
+    case EGreen: return EYellow; break;
+    case EYellow: return EBlue; break;
+    case EBlue: return EPurple; break;
+    case EPurple: return ECyan; break;
+    case ECyan: return EWhite; break;
+    case EWhite: return EBlack; break;
+    default: break;
+  }
+  return EUnderlined;
+}
 
-TextField::TextField(Logger *log, unsigned int maxlen) {
+TextField::TextField(Logger *log, unsigned int maxlen, textcolor_e color = EBlue, const char* name = "TextField") {
 
     m_log = log;
+    memcpy(m_name, name, sizeof(m_name));
     m_highlight = false;
     m_width = maxlen;
+    m_highlightColor = color;
+    setHighlightColor(m_highlightColor);
 
     clear();
 }
 
 TextField::~TextField() {
-  m_log->debug("TextField: destroy");
+  m_log->debug("%s: destroy", m_name);
 }
 
 logline_t* TextField::line(unsigned int idx) {
     if (idx >= UI_MAX_HEIGHT) {
-        m_log->debug("TextField: nonexistant line requested! (idx %d of %d)", idx, UI_MAX_HEIGHT);
+        m_log->debug("%s: nonexistent line requested! (idx %d of %d)", m_name, idx, UI_MAX_HEIGHT);
         return nullptr;
     }
     return &m_lines[idx];
@@ -44,26 +61,36 @@ unsigned int TextField::lines() {
     return m_nLines;
 }
 
+// this fn is an issue:
+// to make a "next()" fn work, i need to know the current val.
+// but i don't want to... it is so clean an nice to just have the string...
+void TextField::nextHighlightColor() {
+  m_highlightColor = nextColor(m_highlightColor);
+  setHighlightColor(m_highlightColor);
+}
 
+void TextField::setHighlightColor(textcolor_e color) {
+  m_highlightColor = color;
+  snprintf(m_highlightStart, CHighlightWidth, "\033[0;%dm", color);
+}
 
-void TextField::removeLine(unsigned int idx) {
+char* TextField::highlightStart() {
+  m_log->debug("%s: highlight color: %d, highlight start str: %s", m_name, m_highlightColor, m_highlightStart);
+  return m_highlightStart;
+}
 
-    // move all following lines one up
-    if (idx < m_nLines - 1) {
-        m_log->debug("TextField: removing logline idx %d of %d", idx, m_nLines);
-        for (unsigned int i = idx+1; i < m_nLines; i++) {
-            memmove((void*)&m_lines[i - 1], (void*)&m_lines[i], sizeof(logline_t));
-        }
-    } else if (idx > m_nLines) {
-      m_log->debug("Textfield: not removing nonexistant line (%d of %d)", idx, m_nLines);
-      return;
-    }
+char* TextField::highlightEnd() {
+  return CColorEnd;
+}
 
-    memset(m_lines[m_nLines--].line, '\0', UI_MAX_TEXT_LEN);
+void TextField::removeLastLine() {
+    m_log->debug("%s: Removing line %d", m_name, m_nLines -1);
+    memset(m_lines[m_nLines-- -1].line, '\0', UI_MAX_TEXT_LEN);
 }
 
 void TextField::clear() {
     // clear entire field
+    m_log->debug("%s: Clearing field", m_name);
     memset(m_lines, 0, sizeof(logline_t) * UI_MAX_HEIGHT);
     m_nLines = 0;
 }
@@ -73,28 +100,26 @@ void TextField::highlight(bool en) {
     if (en) {
         // nothing to do
     } else {
-        m_log->debug("TextField: removing highlight in previous lines (0 to %d)", m_nLines);
+        m_log->debug("%s: removing highlight in previous lines (0 to %d)", m_name, m_nLines);
 
         for (unsigned int idx = 0; idx < m_nLines; idx++) {
             logline_t *line = &m_lines[idx];
 
             // remove highlight
-            if (!strstr(line->line, CHighlightStart)) {
+            if (!strstr(line->line, highlightEnd())) {
                 m_log->debug("(%d) not removing highlight if there is none to begin with...", idx);
                 continue;
             }
 
-            size_t startpos = strlen(CHighlightStart);
-            size_t len = strlen(line->line) - startpos - strlen(CHighlightStop);
-
-            m_log->debug("startpos: %d, new len: %d", startpos, len);
+            size_t startpos = strlen(highlightStart());
+            size_t len = strlen(line->line) - startpos - strlen(highlightEnd());
 
             memmove(&line->line[0], &line->line[startpos], len);
             line->line[len] = '\0';
             line->len = strlen(line->line);
             line->displayLen = line->len;
 
-            m_log->debug("");
+            m_log->debug("line: %s", line->line);
         }
     }
     m_highlight = en;
@@ -102,7 +127,7 @@ void TextField::highlight(bool en) {
 
 void TextField::addLine(const char* line) {
 
-  m_log->debug("TextField: Adding logLine w/ len %d: %s", strlen(line), line);
+  m_log->debug("%s: Adding logLine (%d) w/ len %d: %s", m_name, m_nLines, strlen(line), line);
 
   if (strlen(line) > (m_width -1)) {
     char lines[CMaxSplitLines][UI_MAX_TEXT_LEN] = {'\0'};
@@ -119,8 +144,8 @@ void TextField::addLine(const char* line) {
   char l[UI_MAX_TEXT_LEN] = {'\0'};
   if (m_highlight) {
     // surround line with color prompt
-    snprintf(l, UI_MAX_TEXT_LEN, "%s%s%s", CHighlightStart, line, CHighlightStop);
-    m_log->debug("TextField: Adding highlight to line: %s", l);
+    snprintf(l, UI_MAX_TEXT_LEN, "%s%s%s", highlightStart(), line, highlightEnd());
+    m_log->debug("%s: Adding highlight to line: %s",  m_name,l);
   } else {
     memcpy(l, line, UI_MAX_TEXT_LEN);
   }
@@ -128,6 +153,7 @@ void TextField::addLine(const char* line) {
   if (m_nLines >= UI_MAX_HEIGHT) {
     m_nLines = UI_MAX_HEIGHT - 1;
     // move all lines one up
+    m_log->debug("%s: scrolling", m_name);
     for (int i = 1; i < UI_MAX_HEIGHT; i++) {
       memmove((void*)&m_lines[i - 1], (void*)&m_lines[i], sizeof(logline_t));
     }
@@ -137,8 +163,8 @@ void TextField::addLine(const char* line) {
   m_lines[m_nLines].len = strlen(l);
   memcpy(m_lines[m_nLines++].line, l, UI_MAX_TEXT_LEN);
 
-  m_log->debug("TextField: added line %d: {line: \"%*.*s...\", len: %d, displayLen: %d}",
-    m_nLines-1, 10, 10, l,
+  m_log->debug("%s: added line %d: {line: \"%*.*s...\", len: %d, displayLen: %d}",
+    m_name, m_nLines-1, 10, 10, l,
     m_lines[m_nLines-1].len, m_lines[m_nLines-1].displayLen);
 }
 

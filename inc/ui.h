@@ -158,6 +158,8 @@ public:
   /// @brief Clear a screen field
   void clearScreen(int type);
 
+  void uiLevelUp();
+
   /// @brief Write the full list of items
   void writeItemList();
 

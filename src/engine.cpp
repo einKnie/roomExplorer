@@ -125,6 +125,7 @@ int MazeEngine::runGame() {
 
       // clear screen and heal player on levelup
       m_ui->clearScreen(EScreenLog);
+      m_ui->uiLevelUp();
       m_player->restoreHealth();
 
       if (level > 1)

@@ -180,6 +180,10 @@ void MazeUI::clearScreen(int type) {
   }
 }
 
+void MazeUI::uiLevelUp() {
+  m_logField->nextHighlightColor();
+}
+
 void MazeUI::showScreen(int type, void *data) {
   char line[CMaxInvWidth];
   memset (line, '\0', sizeof(line));
@@ -538,7 +542,7 @@ void MazeUI::setHighlight(bool en) {
 }
 
 void MazeUI::removeLogLine() {
-  m_logField->removeLine(m_logField->lines() - 1);
+  m_logField->removeLastLine();
 }
 
 void MazeUI::addFightLine(const char* line) {
