@@ -341,13 +341,13 @@ void MazeUI::showScreen(int type, void *data) {
     }
   }
 
-  printf("%s%*.*s%s\n", m_sep, m_fieldWidth, m_fieldWidth, m_space, m_sep);
-  printf("%*.*s\n", m_screenWidth, m_screenWidth, m_padding);
+  printf("%s%*.*s%s\n",     m_sep, m_fieldWidth, m_fieldWidth, m_space, m_sep);
+  printf("%*.*s\n",         m_screenWidth, m_screenWidth, m_padding);
   printf("%s%s%*.*s%s%s\n", m_sep, controls, m_fieldWidth - ctrlen - infolen,
                             m_fieldWidth - ctrlen - infolen, m_space, infobar, m_sep);
-  printf("%s%*.*s%s%s\n", m_sep, m_fieldWidth - info2len, m_fieldWidth - info2len,
-                          m_space, infobar2, m_sep);
-  printf("%*.*s\n", m_screenWidth, m_screenWidth, m_padding);
+  printf("%s%*.*s%s%s\n",   m_sep, m_fieldWidth - info2len, m_fieldWidth - info2len,
+                            m_space, infobar2, m_sep);
+  printf("%*.*s\n",         m_screenWidth, m_screenWidth, m_padding);
 
   fflush(stdout);
 }

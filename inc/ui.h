@@ -122,7 +122,7 @@ private:
   /// @param [in] line the line to split
   /// @param [in,out] lines hold the split lins after call
   /// @param [in] len max length of a line in output
-  /// @param [in,out] n max number of lines to split into on input, holds number of outlut lines after call
+  /// @param [in,out] n max number of lines to split into on input, holds number of output lines after call
   void splitLine(const char *line, char lines[][CMaxInvWidth], unsigned int len, int *n);
 
   /// @brief Show game menu screen with fade in
@@ -130,7 +130,6 @@ private:
   void screenFadeIn();
 
 public:
-
   MazeUI(Logger *log, Player *player);
   ~MazeUI();
 

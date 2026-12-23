@@ -193,7 +193,7 @@ int Player::useItem(Weapon *item) {
 
   // factor in mental state
   switch(getMentalState()) {
-    case EMindBroken:     dmgmod = -2; break;   // less penalty bc you fight harder with a borken mind
+    case EMindBroken:     dmgmod = -2; break;   // less penalty bc you fight harder with a broken mind
     case EMindFailing:    dmgmod = -10; break;
     case EMindTwitchy:    dmgmod = -8; break;
     case EMindNervous:    dmgmod = -6; break;

@@ -7,7 +7,7 @@ OBJ_DIR     = $(BASE)/obj
 TARGET      = maze
 
 CC          = g++
-LIBS 				= -lcpplogging
+LIBS 		= -lcpplogging
 CFLAGS      = -Wall -Wno-unused-function -Wno-format-truncation -std=c++11 -pedantic -g -I$(INC_DIR) -I$(LIB_DIR)/inc -L$(LIB_DIR)/bin $(LIBS)
 
 SRCS       := $(wildcard $(SRC_DIR)/*.cpp)
