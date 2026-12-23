@@ -235,7 +235,6 @@ int MazeEngine::showInv() {
     switch (act) {
       case EInventory: show = false; break;
       case ENextLevel:  show = false; break;
-      case EQuit:       return 0;
       case EScrollDown: ++idx; break;
       case EScrollUp:   if (idx) --idx; break;
       default: break;
@@ -362,12 +361,6 @@ gameState_e MazeEngine::runFight(action_e action, Room **room) {
           *room = tmp ? tmp : *room;
         }
         state = SIdle;
-        nextRound = false;
-        break;
-      case EQuit:
-        m_ui->addFightLine("");
-        m_ui->addFightLine("Quit the game");
-        state = SQuit;
         nextRound = false;
         break;
       default:

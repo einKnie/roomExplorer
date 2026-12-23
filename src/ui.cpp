@@ -206,7 +206,7 @@ void MazeUI::showScreen(int type, void *data) {
     if (!data) return;
       createInvField((unsigned int*)data);
       sprintf(descr,    "Inventory");
-      sprintf(controls, "Close i/enter%sQuit q", m_sep);
+      sprintf(controls, "Close i/enter");
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "gold: %3d", m_player->getGold());
       field = m_inventoryField;
