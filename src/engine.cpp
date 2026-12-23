@@ -314,6 +314,8 @@ gameState_e MazeEngine::runFight(action_e action, Room **room) {
   Monster *mon = (*room)->getMonster();
   char line[CMaxBufLen];
 
+  m_ui->setHighlight(true);
+
   // prepare new fight (monster always attack first)
   if (!round++) {
     m_ui->clearScreen(EScreenFight);

@@ -15,7 +15,7 @@
  *****************************************************************************/
 #include <stdlib.h>
 #include "monster.h"
-#include "monster_seed.cpp"
+//#include "monster_seed.cpp"
 
 /*
   what does a monster do?
@@ -32,7 +32,9 @@ Monster::Monster(Logger *log,
                   int dmg,
                   int def,
                   int acc,
-                  bool shy) : Being(log) {
+                  bool shy,
+                  MonsterField field
+                  ) : Being(log) {
   m_type = ETypeMonster;
 
   memcpy(m_name, name, CMonsterNameLen);
@@ -42,6 +44,7 @@ Monster::Monster(Logger *log,
   m_def = def;
   m_acc = acc;
   m_shy = shy;
+  m_field = field;
 
   logStats();
   snprintf(m_repr, CMonsterReprStrLen, "%s %s",
@@ -63,6 +66,10 @@ void Monster::logStats() {
 
 const char* Monster::represent() {
   return m_repr;
+}
+
+MonsterField * Monster::getField() {
+  return &m_field;
 }
 
 const char* Monster::getName() {

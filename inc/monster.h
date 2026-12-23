@@ -20,6 +20,8 @@
 #include "being.h"
 #include "repertoire.h"
 
+#define MONSTER_FIELD_WIDTH 50
+
 typedef enum {
   ESubTypeNone = 0,
   ESubTypeTiny,
@@ -30,13 +32,21 @@ typedef enum {
   ESubTypeMax
 } subtype_e;    ///< monster subtype
 
+/// @brief Monster visual representation
+///
+/// @todo this (along with its sizes) should be somehow self-contained
+typedef struct {
+  const char (*field)[100]; ///< pointer to field
+  int height;         ///< number of lines
+} MonsterField;
+
 class Monster: public Being {
 public:
 
   static const int CMonsterNameLen    = 80;   ///< max strlen of monster name
   static const int CMonsterReprStrLen = 100;  ///< max strlen of monster representation string
 
-  Monster(Logger *log, const char *name, Repertoire *atks, int health, int dmg, int def, int acc, bool shy);
+  Monster(Logger *log, const char *name, Repertoire *atks, int health, int dmg, int def, int acc, bool shy, MonsterField field);
   ~Monster();
 
   /// @brief Get raw monster name
@@ -46,6 +56,10 @@ public:
   /// @brief Get monster representation string
   /// @return full monster name
   const char* represent();
+
+  /// @brief Get monster field struct
+  /// @return monster visual representation
+  MonsterField* getField();
 
   /// @brief Check if monster has any attacks
   /// @return true if monster has at least one attack, else false
@@ -65,6 +79,8 @@ private:
   Repertoire *m_attacks;                  ///< monster repertoire
   char        m_name[CMonsterNameLen];    ///< monster name
   char        m_repr[CMonsterReprStrLen]; ///< monster representation string
+
+  MonsterField m_field; ///< monster image
 
   /// @brief log monster stats
   void logStats();

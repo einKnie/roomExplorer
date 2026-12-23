@@ -34,7 +34,9 @@ typedef enum {
   EAtkLookCute,
   EAtkConfuse,
   EAtkShove,
-  EAtkPunch
+  EAtkPunch,
+  EAtkYell,
+  EAtkDenyHomeoffice
 } attack_e; ///< attack enumeration
 
 typedef struct atk_tbl {

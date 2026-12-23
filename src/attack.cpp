@@ -34,7 +34,9 @@ const atkTbl_s Attack::m_atkTbl[] = {
   {EAtkLookCute,    "Look Cute",    10},
   {EAtkConfuse,     "Confuse",      8},
   {EAtkShove,       "Shove",        5},
-  {EAtkPunch,       "Punch",        7}
+  {EAtkPunch,       "Punch",        7},
+  {EAtkYell,       "Yell",        14},
+  {EAtkDenyHomeoffice, "Deny Homeoffice", 20}
 };
 
 

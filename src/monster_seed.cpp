@@ -17,6 +17,7 @@
 #define _MONSTER_SEED_C_
 // this file only contains data for monster generation
 
+#include "attack.h"
 #include "monster_factory.h"
 
 static const int CDefaultHealthTiny   = 15;
@@ -33,9 +34,123 @@ static const int CDefaultDefMedium    = 3;
 static const int CDefaultDefLarge     = 6;
 static const int CDefaultDefBoss      = 8;
 
+// @todo make own ascii art
+static const char asset_tiny_mouse[][100] = {
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                    (`-()_.-=-.               "},
+  {"                    /66  ,  ,  \\              "},
+  {"                  =(o_/=//_(   /======`       "},
+  {"                      ~\"` ~\"~~`               "},
+  {"                                              "},
+  {"                                              "}
+};
+
+static const char asset_tiny_bug[][100] = {
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                   __                         "},
+  {"             :@.o.(__)                        "},
+  {"              /  |  \\                         "},
+  {"                                              "},
+  {"                                              "}
+};
+
+static char asset_tiny_butterfly[][100] = {
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"               //\\       /\\\\              "},
+  {"              ||* \\ . . /  *||              "},
+  {"               \\____\\X/____//               "},
+  {"               / *  /O\\  * \\                "},
+  {"               \\__/  *  \\__/                "},
+  {"                                              "},
+  {"                                              "}
+};
+
+static char asset_tiny_spoon[][100] = {
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                     __                       "},
+  {"                   /´  `\\                     "},
+  {"                  |    ` |                    "},
+  {"                  `\\    /´                    "},
+  {"                    ì  i                      "},
+  {"                    |  |                      "},
+  {"                    |  |                      "},
+  {"                    |  |                      "},
+  {"                    |  |                      "},
+  {"                    `--´                      "},
+  {"                                              "},
+  {"                                              "}
+};
+
+static char asset_tiny_shroom[][100] = {
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                                              "},
+  {"                .-\"\"\"-.                       "},
+  {"               /* * * *\\                      "},
+  {"              :_.-:`:-._;                     "},
+  {"                  (_)                         "},
+  {"               \\|/(_)\\|/                      "},
+  {"                                              "},
+  {"                                              "}
+};
+
+static char asset_monster_default[][100] = {
+  {"                               .----.__"},
+  {"        _.       ._           /---.__  \\"},
+  {"        |\\\\___  //|          /       `\\ |"},
+  {"        | )   `(/ |         | o     o  \\|"},
+  {"        |/      \\ |  /|   ./| .vvvvv.  |\\"},
+  {"        / _   _  `|_ ||  / /| |     |  | \\"},
+  {"        | x)  x   ) \\|| //' | `^vvvv'  |/\\\\"},
+  {"        \\        /  | | ~   \\          |  \\\\"},
+  {"       / \\ Y   /'   | \\     |          |   ~"},
+  {"       |  `._/' |   |  \\     7        /"},
+  {"   -'-'|  |`-._/   /    \\ _ /    .    |"},
+  {"       \\  \\   .   / \\_.  \\ -|_/\\/ `--.|_"},
+  {"        \\  \\ |   /    |  |              `-"},
+  {"         \\uU \\UU/     |  /"}
+};
+
+// selfmade, using https://www.asciiart.eu/ascii-draw-studio/app
+static char asset_boss_boss[][100] = {
+  {"                                       "},
+  {"                ,-----.                "},
+  {"             ,-'       `-.             "},
+  {"            /             \\           "},
+  {"           /  `.       /+  \\          "},
+  {"         .;   . `.   .'.    :.         "},
+  {"        ( )  (X)      (X)   ( )        "},
+  {"         ':   '        '    ;'         "},
+  {"           \\    ,-----,    /          "},
+  {"            \\   |     |   /           "},
+  {"             `-.'-----',-'             "},
+  {"                `-----'                "},
+  {"        ,,--------._,----------,,      "},
+  {"         :       .d|b,         ;       "},
+  {"          \\     .d` 'b,      ,'       "},
+  {"           `.   d|   |b     /          "}
+};
+
+
+
 typedef struct monsterType {
   subtype_e subtype;
   char name[Monster::CMonsterNameLen];
+  const char (*field)[100];
+  int fieldHeight;
   attack_e attacks[MonsterFactory::CMaxAttacks];
   int baseHealth;
   int baseDmg;
@@ -44,41 +159,41 @@ typedef struct monsterType {
 } monster_type_t;
 
 const monster_type_t tiny_monsters[] = {
-  {ESubTypeTiny, "Mouse",           {EAtkNibble,      EAtkNone}, CDefaultHealthTiny, 10, CDefaultAcc, CDefaultDefTiny},
-  {ESubTypeTiny, "Bug",             {EAtkScuttle,     EAtkNone}, CDefaultHealthTiny, 5, CDefaultAcc, CDefaultDefTiny},
-  {ESubTypeTiny, "Butterfly",       {EAtkFlutter,     EAtkNone}, CDefaultHealthTiny, 5, CDefaultAcc, CDefaultDefTiny},
-  {ESubTypeTiny, "Sentient Spoon",  {EAtkReflect,     EAtkNone}, CDefaultHealthTiny, 3, CDefaultAcc, CDefaultDefTiny},
-  {ESubTypeTiny, "Tiny Mushroom",   {EAtkTinySpores,  EAtkNone}, CDefaultHealthTiny, 10, CDefaultAcc, CDefaultDefTiny}
+  {ESubTypeTiny, "Mouse",           asset_tiny_mouse, 10, {EAtkNibble,      EAtkNone}, CDefaultHealthTiny, 10, CDefaultAcc, CDefaultDefTiny},
+  {ESubTypeTiny, "Bug",             asset_tiny_bug, 9, {EAtkScuttle,     EAtkNone}, CDefaultHealthTiny, 5, CDefaultAcc, CDefaultDefTiny},
+  {ESubTypeTiny, "Butterfly",       asset_tiny_butterfly, 11, {EAtkFlutter,     EAtkNone}, CDefaultHealthTiny, 5, CDefaultAcc, CDefaultDefTiny},
+  {ESubTypeTiny, "Sentient Spoon",  asset_tiny_spoon, 16, {EAtkReflect,     EAtkNone}, CDefaultHealthTiny, 3, CDefaultAcc, CDefaultDefTiny},
+  {ESubTypeTiny, "Tiny Mushroom",   asset_tiny_shroom, 11, {EAtkTinySpores,  EAtkNone}, CDefaultHealthTiny, 10, CDefaultAcc, CDefaultDefTiny}
 };
 
 const monster_type_t small_monsters[] = {
-  {ESubTypeSmall, "Black Cat",      {EAtkNibble, EAtkScratch, EAtkLookCute, EAtkNone}, CDefaultHealthSmall, 20, CDefaultAcc, CDefaultDefSmall},
-  {ESubTypeSmall, "Green Cat",      {EAtkNibble, EAtkScratch, EAtkConfuse, EAtkNone},  CDefaultHealthSmall, 15 , CDefaultAcc, CDefaultDefSmall},
-  /*{ESubTypeSmall, "", CDefaultHealthSmall, , CDefaultAcc, CDefaultDefSmall},
-  {ESubTypeSmall, "", CDefaultHealthSmall, , CDefaultAcc, CDefaultDefSmall},*/
-  {ESubTypeSmall, "Small Mushroom", {EAtkTinySpores, EAtkSmallSpores, EAtkNone},       CDefaultHealthSmall, 18, CDefaultAcc, CDefaultDefSmall}
+  {ESubTypeSmall, "Black Cat",      asset_monster_default, 14, {EAtkNibble, EAtkScratch, EAtkLookCute, EAtkNone}, CDefaultHealthSmall, 20, CDefaultAcc, CDefaultDefSmall},
+  {ESubTypeSmall, "Green Cat",      asset_monster_default, 14, {EAtkNibble, EAtkScratch, EAtkConfuse, EAtkNone},  CDefaultHealthSmall, 15 , CDefaultAcc, CDefaultDefSmall},
+  /*{ESubTypeSmall, "", asset_monster_default, 14, CDefaultHealthSmall, , CDefaultAcc, CDefaultDefSmall},
+  {ESubTypeSmall, "", asset_monster_default, 14, CDefaultHealthSmall, , CDefaultAcc, CDefaultDefSmall},*/
+  {ESubTypeSmall, "Small Mushroom", asset_monster_default, 14, {EAtkTinySpores, EAtkSmallSpores, EAtkNone},       CDefaultHealthSmall, 18, CDefaultAcc, CDefaultDefSmall}
 };
 
 const monster_type_t medium_monsters[] = {
-  {ESubTypeMedium, "Talking Gorilla",         {EAtkScratch, EAtkConfuse, EAtkNone}, CDefaultHealthMedium, 25, CDefaultAcc, CDefaultDefMedium},
-  {ESubTypeMedium, "Medium-sized Statue",     {EAtkReflect, EAtkNone},              CDefaultHealthMedium, 35, CDefaultAcc, CDefaultDefMedium},
+  {ESubTypeMedium, "Talking Gorilla",         asset_monster_default, 14, {EAtkScratch, EAtkConfuse, EAtkNone}, CDefaultHealthMedium, 25, CDefaultAcc, CDefaultDefMedium},
+  {ESubTypeMedium, "Medium-sized Statue",     asset_monster_default, 14, {EAtkReflect, EAtkNone},              CDefaultHealthMedium, 35, CDefaultAcc, CDefaultDefMedium},
   /*{ESubTypeMedium, "", CDefaultHealthMedium, , CDefaultAcc, CDefaultDefMedium},
   {ESubTypeMedium, "", CDefaultHealthMedium, , CDefaultAcc, CDefaultDefMedium},*/
-  {ESubTypeMedium, "Normally-sized Mushroom", {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkNone}, CDefaultHealthMedium, 30, CDefaultAcc, CDefaultDefMedium}
+  {ESubTypeMedium, "Normally-sized Mushroom", asset_monster_default, 14, {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkNone}, CDefaultHealthMedium, 30, CDefaultAcc, CDefaultDefMedium}
 };
 
 const monster_type_t large_monsters[] = {
   /*{ESubTypeLarge, "", CDefaultHealthLarge, , CDefaultAcc, CDefaultDefLarge},*/
-  {ESubTypeLarge, "Floating Chess Table",     {EAtkConfuse, EAtkShove, EAtkReflect, EAtkNone},      CDefaultHealthLarge, 42, CDefaultAcc, CDefaultDefLarge},
-  {ESubTypeLarge, "Way Too Cheesy Sandwich",  {EAtkConfuse, EAtkSmallSpores, EAtkShove, EAtkNone},  CDefaultHealthLarge, 40, CDefaultAcc, CDefaultDefLarge},
-  {ESubTypeLarge, "Large Mushroom",           {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkReflect, EAtkNone}, CDefaultHealthLarge, 38, CDefaultAcc, CDefaultDefLarge},
+  {ESubTypeLarge, "Floating Chess Table",     asset_monster_default, 14, {EAtkConfuse, EAtkShove, EAtkReflect, EAtkNone},      CDefaultHealthLarge, 42, CDefaultAcc, CDefaultDefLarge},
+  {ESubTypeLarge, "Way Too Cheesy Sandwich",  asset_monster_default, 14, {EAtkConfuse, EAtkSmallSpores, EAtkShove, EAtkNone},  CDefaultHealthLarge, 40, CDefaultAcc, CDefaultDefLarge},
+  {ESubTypeLarge, "Large Mushroom",           asset_monster_default, 14, {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkReflect, EAtkNone}, CDefaultHealthLarge, 38, CDefaultAcc, CDefaultDefLarge},
 };
 
 const monster_type_t boss_monsters[] = {
   /*{ESubTypeBoss, "", CDefaultHealthBoss, , CDefaultAcc, CDefaultDefBoss},*/
-  {ESubTypeBoss, "Your Boss",       {EAtkSpores, EAtkPunch, EAtkNone}, CDefaultHealthBoss, 66, CDefaultAcc, CDefaultDefBoss},
-  {ESubTypeBoss, "Demagorgon",      {EAtkPunch, EAtkScratch, EAtkNone}, CDefaultHealthBoss, 50, CDefaultAcc, CDefaultDefBoss},
-  {ESubTypeBoss, "Mushroom Colony", {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkReflect, EAtkPsilocybin, EAtkNone}, CDefaultHealthBoss, 48, CDefaultAcc, CDefaultDefBoss}
+  {ESubTypeBoss, "Your Boss",       asset_boss_boss, 16, {EAtkYell, EAtkConfuse, EAtkReflect, EAtkDenyHomeoffice}, CDefaultHealthBoss, 66, CDefaultAcc, CDefaultDefBoss},
+  {ESubTypeBoss, "Demagorgon",      asset_monster_default, 14, {EAtkPunch, EAtkScratch, EAtkNone}, CDefaultHealthBoss, 50, CDefaultAcc, CDefaultDefBoss},
+  {ESubTypeBoss, "Mushroom Colony", asset_monster_default, 14, {EAtkTinySpores, EAtkSmallSpores, EAtkSpores, EAtkReflect, EAtkPsilocybin, EAtkNone}, CDefaultHealthBoss, 48, CDefaultAcc, CDefaultDefBoss}
 };
 
 static int tinySize() {

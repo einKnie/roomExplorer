@@ -52,7 +52,6 @@ private:
   static const int CMaxInvHeight            = CMaxUiHeight - 2;
   static const int CMaxRoomHeight           = 20;   ///< max height of a room
   static const int CSepWidth                = 3;    ///< width of the separator in output
-  static const int CDefaultMonsterWidth     = 50;   ///< width of default monster image
   static const int CMaxItems                = 30;
 
   static const int CMaxSplitLines           = 10;   ///< max number of lines to split long text into
@@ -71,7 +70,6 @@ private:
   char m_space[CMaxInvWidth];
   char m_padding[CMaxInvWidth];
 
-  char m_fightField    [CMaxUiHeight][CMaxInvWidth];    ///< scroll text for fight screen
   char m_inventoryField[CMaxUiHeight][CMaxInvWidth];    ///< inventory field
   char m_roomField     [CMaxRoomHeight][CMaxInvWidth];  ///< room field
   char m_startFieldFade[CMaxUiHeight][CMaxInvWidth];    ///< experimental, fade-in start screen
@@ -79,6 +77,7 @@ private:
 
   // char (*m_pMonsterField)[CMaxInvWidth] = m_monsterField;
   TextField *m_logField;
+  TextField *m_fightField;
 
   Logger *m_log;                ///< logger
   Player *m_player;             ///< player class

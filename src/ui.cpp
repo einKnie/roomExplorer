@@ -54,23 +54,6 @@ char MazeUI::m_endField[][CMaxInvWidth] = {
   {"         \\("}
 };
 
-char MazeUI::m_monsterField[][CMaxInvWidth] = {
-  {"                               .----.__"},
-  {"        _.       ._           /---.__  \\"},
-  {"        |\\\\___  //|          /       `\\ |"},
-  {"        | )   `(/ |         | o     o  \\|"},
-  {"        |/      \\ |  /|   ./| .vvvvv.  |\\"},
-  {"        / _   _  `|_ ||  / /| |     |  | \\"},
-  {"        | O)  O   ) \\|| //' | `^vvvv'  |/\\\\"},
-  {"        \\        /  | | ~   \\          |  \\\\"},
-  {"       / \\ Y   /'   | \\     |          |   ~"},
-  {"       |  `._/' |   |  \\     7        /"},
-  {"   -'-'|  |`-._/   /    \\ _ /    .    |"},
-  {"       \\  \\   .   / \\_.  \\ -|_/\\/ `--.|_"},
-  {"        \\  \\ |   /    |  |              `-"},
-  {"         \\uU \\UU/     |  /"}
-};
-
 char MazeUI::m_itemStats[] =  "DMG | MOOD | HEL";
 char MazeUI::m_sep[] = " | ";
 
@@ -81,12 +64,16 @@ MazeUI::MazeUI(Logger *log, Player *player) {
   memset(m_padding, '=', sizeof(m_padding));
   memset(m_space, ' ', sizeof(m_space));
   m_logField = NULL;
+  m_fightField = NULL;
 }
 
 MazeUI::~MazeUI() {
   if (!resetTerminal()) {
     m_log->error("Failed to reset terminal");
   }
+
+  delete m_logField;
+  delete m_fightField;
 }
 
 int MazeUI::init() {
@@ -101,8 +88,9 @@ int MazeUI::init() {
     return false;
   }
 
-  // init logfield with the determined screensize
-  m_logField = new TextField(m_log, m_logWidth);
+  // init fields with the determined screensize
+  m_logField = new TextField(m_log, m_logWidth, EBlue, "LogField");
+  m_fightField = new TextField(m_log, m_fightWidth, ERed, "FightField");
 
   return true;
 }
@@ -158,8 +146,7 @@ bool MazeUI::calcScreenSizes() {
   }
 
   m_logWidth = m_fieldWidth - m_roomWidth - CSepWidth;
-  m_monsterWidth = CDefaultMonsterWidth;
-  m_fightWidth = m_fieldWidth - m_monsterWidth - CSepWidth;
+  m_fightWidth = m_fieldWidth - MONSTER_FIELD_WIDTH - CSepWidth;
 
   m_log->debug("Got game screen size %d; fieldWidth %d; roomWidth %d; logWidth %d, fightWidth: %d",
                 m_screenWidth, m_fieldWidth, m_roomWidth, m_logWidth, m_fightWidth);
@@ -170,7 +157,7 @@ void MazeUI::clearScreen(int type) {
   switch (type) {
     case EScreenRoom:   memset(m_roomField,      '\0', sizeof(m_roomField)); break;
     case EScreenInv:    memset(m_inventoryField, '\0', sizeof(m_inventoryField)); break;
-    case EScreenFight:  memset(m_fightField,     '\0', sizeof(m_fightField)); m_fightLines = 0; break;
+    case EScreenFight:  m_fightField->clear(); break;
     case EScreenLog:    m_logField->clear(); break;
     case EScreenStart:  /*fallthrough*/
     case EScreenLoss:   /*fallthrough*/
@@ -221,7 +208,6 @@ void MazeUI::showScreen(int type, void *data) {
       sprintf(controls, "Attack e%sRun Away r%sInv i", m_sep, m_sep);
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "monster health: %3d", ((Monster*)data)->getHealth());
-      field = m_fightField;
       break;
     case EScreenStart:
       sprintf(descr,    "ROOM EXPLORER");
@@ -317,29 +303,32 @@ void MazeUI::showScreen(int type, void *data) {
       j++;
 
     } else if (type == EScreenFight) {
+      logline_t *fightLine = m_fightField->line(i);
+      int linelen = m_fightWidth - fightLine->displayLen;
 
-      int monsterHeight = sizeof(m_monsterField) / sizeof(m_monsterField[0]);
+      // fetch monster image
+      MonsterField *monsterField = ((Monster*)data)->getField();
 
-      if ( (((CMaxUiHeight - monsterHeight) / 2) > i) ||
-           (((CMaxUiHeight - monsterHeight) / 2) + monsterHeight) <= i) {
-             printf("%s%s%*.*s%s%*.*s%s\n", m_sep,
-                      field[i], (int)(m_fightWidth - strlen(field[i])),
-                      (int)(m_fightWidth - strlen(field[i])), m_space,
-                      m_sep, m_monsterWidth, m_monsterWidth, m_space, m_sep);
-             continue;
+      if ( (((CMaxUiHeight - monsterField->height) / 2) > i) ||
+          (((CMaxUiHeight - monsterField->height) / 2) + monsterField->height) <= i) {
+            printf("%s%s%*.*s%s%*.*s%s\n", m_sep,
+                      fightLine->line, linelen,
+                      linelen, m_space,
+                      m_sep, MONSTER_FIELD_WIDTH, MONSTER_FIELD_WIDTH, m_space, m_sep);
+            continue;
       }
 
       int8_t padlen_pre = 0;
-      snprintf(line, sizeof(line), "%*.*s%s", padlen_pre, padlen_pre, m_space, m_monsterField[j]);
-      int padlen_post = m_monsterWidth - strlen(line);
+      snprintf(line, sizeof(line), "%*.*s%s", padlen_pre, padlen_pre, m_space, monsterField->field[j]);
+      int padlen_post = MONSTER_FIELD_WIDTH - strlen(line);
       if (padlen_post < 0) padlen_post = 0;
 
       printf("%s%s%*.*s%s%s%*.*s%s\n", m_sep,
-              field[i], (int)(m_fightWidth - strlen(field[i])),
-              (int)(m_fightWidth - strlen(field[i])), m_space, m_sep,
+              fightLine->line, linelen,
+              linelen, m_space, m_sep,
               line, padlen_post, padlen_post, m_space, m_sep);
-      j++;
 
+      j++;
     } else {
       // regular fields (i.e. not room or fight)
       if (i < fieldHeight) {
@@ -539,6 +528,7 @@ void MazeUI::addLogLine(const char* line) {
 
 void MazeUI::setHighlight(bool en) {
   m_logField->highlight(en);
+  m_fightField->highlight(en);
 }
 
 void MazeUI::removeLogLine() {
@@ -546,30 +536,8 @@ void MazeUI::removeLogLine() {
 }
 
 void MazeUI::addFightLine(const char* line) {
-
   m_log->debug("Adding fightLine w/ len %d: %s", strlen(line), line);
-
-  if (strlen(line) > m_fightWidth -1) {
-    char lines[CMaxSplitLines][CMaxInvWidth] = {'\0'};
-    unsigned int len = m_fightWidth - 1;
-    int n = CMaxSplitLines;
-
-    splitLine(line, lines, len, &n);
-    for (int i = 0; i < n; i++) {
-      addFightLine(lines[i]);
-    }
-    return;
-  }
-
-  if (m_fightLines >= CMaxUiHeight) {
-    m_fightLines = CMaxUiHeight - 1;
-    // move all lines one up
-    for (int i = 1; i < CMaxUiHeight; i++) {
-      memmove(m_fightField[i - 1], m_fightField[i], CMaxInvWidth);
-    }
-  }
-
-  memcpy(m_fightField[m_fightLines++], line, CMaxInvWidth);
+  m_fightField->addLine(line);
 }
 
 void MazeUI::splitLine(const char *line, char lines[][CMaxInvWidth], unsigned int len, int *n) {

@@ -15,7 +15,11 @@
  *****************************************************************************/
 
 #include "monster_factory.h"
+
+#ifndef _MONSTER_FACTORY_SEED_INC_
+#define _MONSTER_FACTORY_SEED_INC_
 #include "monster_seed.cpp"
+#endif
 
 MonsterFactory::MonsterFactory(Logger *log) {
   m_log = log;
@@ -81,6 +85,9 @@ Monster* MonsterFactory::getMonster(subtype_e type) {
                         m.name);
   m_log->debug("Set monster name: %s", name);
 
+  // set visual
+  MonsterField field = {m.field, m.fieldHeight};
+
   // set shy
   bool isShy = ((rand() % CMaxRand) > CShyChance);
   m_log->debug("Monster is %sshy", isShy ? "" : "not ");
@@ -98,7 +105,7 @@ Monster* MonsterFactory::getMonster(subtype_e type) {
   }
 
   m_log->debug("Prepared all data for new monster");
-  return new Monster(m_log, name, &rep, health, dmg, def, acc, isShy);
+  return new Monster(m_log, name, &rep, health, dmg, def, acc, isShy, field);
 }
 
 int MonsterFactory::getBuff() {
