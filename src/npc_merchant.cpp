@@ -11,7 +11,7 @@
  *  | |____ >  <| |_) | | (_) | | |  __/ |
  *  |______/_/\_\ .__/|_|\___/|_|  \___|_|
  *              | | <einKnie@gmx.at>
- *              |_| v0.1
+ *              |_| v0.2
  *****************************************************************************/
 #include "npc_merchant.h"
 
@@ -25,7 +25,7 @@ NpcMerchant::NpcMerchant(Logger *log) : Npc(log) {
   m_acc = CMerchantAcc;
   m_def = CMerchantDef;
   m_log = log;
-  m_inv = new Inventory(m_log);
+  m_inv = new Inventory(m_log, this);
 
   if (!fillInv()) {
     m_log->error("Failed to fill merchant inventory");
@@ -44,7 +44,7 @@ NpcMerchant::~NpcMerchant() {
 
 int NpcMerchant::fillInv(unsigned int amount) {
   for (unsigned int i = 0; i < amount; i++) {
-    if (!m_inv->addItem(new Item(m_log))) break;
+    if (!m_inv->addItem(new Weapon(m_log))) break;
   }
 
   if (m_inv->getItems()->Size() != amount)

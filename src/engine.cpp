@@ -15,6 +15,7 @@
  *****************************************************************************/
 #include "engine.h"
 #include "room_factory.h"
+#include "stackable.h"
 #include <time.h>
 
 // default constructor
@@ -228,14 +229,17 @@ int MazeEngine::showInv() {
   action_e act = EActionNone;
   bool show = true;
   unsigned int idx = 0;
-  m_ui->writeItemList();
 
   while (show) {
+    m_ui->writeItemList();
+
     m_ui->showScreen(EScreenInv, &idx);
     act = getInput();
     switch (act) {
       case EInventory: show = false; break;
       case ENextLevel:  show = false; break;
+      case EUseRepairItem:  m_player->useStackableItem(Stackable::EArmorRepair); break;
+      case EUseHealthItem:  m_player->useStackableItem(Stackable::EHealthSmall); break;
       case EScrollDown: ++idx; break;
       case EScrollUp:   if (idx) --idx; break;
       default: break;
@@ -473,10 +477,19 @@ gameState_e MazeEngine::lookAroundS(Room *room) {
   if (ret & Room::CFoundItem) {
     found_anything = true;
     m_log->debug("found item");
-    Item *item = room->getItem();
+    Weapon *item = room->getItem();
     sprintf(line, "You found an item: %s!", item ? item->name : "gotcha! no item");
     m_ui->addLogLine(line);
     m_player->addItem(item);
+  }
+
+  if (ret & Room::CFoundArmor) {
+    found_anything = true;
+    m_log->debug("found armor");
+    Armor *armor = room->getArmor();
+    sprintf(line, "You found a piece of armor: %s! You immediately put it on", armor ? armor->name : "gotcha! no armor");
+    m_ui->addLogLine(line);
+    m_player->addArmor(armor);
   }
 
   if (ret & Room::CFoundGold) {
@@ -591,8 +604,18 @@ int MazeEngine::playerAtk() {
 }
 
 void MazeEngine::playerDmg(int dmg) {
+  m_log->debug("player taking %d raw damage", dmg);
+
   char line[CMaxBufLen] = "";
   int actDmg = m_player->takeDamage(dmg);
+
+  // issue: i should check here if armor was destroyed while blocking
+  // but how? armor should remain and listed as broken until player find something else
+  // but also need to check if armor broke in this round
+  if (m_player->didArmorBreakNow()) {
+    sprintf(line, "Your %s broke while shielding you from some damage", m_player->getArmor()->name);
+    m_ui->addFightLine(line);
+  }
 
   if (!m_player->isAlive()) {
     m_ui->addFightLine("Oh no! The monster killed you");

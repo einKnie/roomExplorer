@@ -11,9 +11,11 @@
  *  | |____ >  <| |_) | | (_) | | |  __/ |
  *  |______/_/\_\ .__/|_|\___/|_|  \___|_|
  *              | | <einKnie@gmx.at>
- *              |_| v0.1
+ *              |_| v0.2
  *****************************************************************************/
 #include "player.h"
+#include "being.h"
+#include "stackable.h"
 
 const mental_state_t CMentalStates[] = {
   {EMindBroken,               -500, -100, "broken"},
@@ -38,8 +40,16 @@ Player::Player(Logger *log) : Being(log) {
   m_shy    = false;
   m_type   = ETypePlayer;
 
-  m_inv = new Inventory(m_log);
+  m_inv = new Inventory(m_log, this);
   m_activeItem = NULL;
+
+  /// TESTING
+  m_inv->setStackable(Stackable::EHealthSmall, 5);
+  m_inv->setStackable(Stackable::EHealthLarge, 2);
+  m_inv->setStackable(Stackable::EArmorRepair, 1);
+  m_inv->setStackable(Stackable::EArmorImprove, 1);
+  /// TESTING
+
   m_log->debug("Player constructed");
 }
 
@@ -78,6 +88,38 @@ mental_state_e Player::getMentalState() {
   return EMindFine;
 }
 
+int Player::takeDamage(int dmg) {
+  m_log->debug("Player: taking %d raw damage", dmg);
+  int d = dmg;
+  if (m_inv->getArmor() != NULL) {
+    int def = m_inv->getArmor()->use();
+    d -= def;
+    m_log->debug("Player: armor reduced dmg taken from %d to %d", dmg, d);
+  }
+  return Being::takeDamage(d);
+}
+
+Armor *Player::getArmor() {
+  return m_inv->getArmor();
+}
+
+bool Player::didArmorBreakNow() {
+  static bool last = false;
+  bool ret = false;
+
+  if (m_inv->getArmor() != NULL) {
+    bool current = (m_inv->getArmor()->Health() > 0);
+
+    if (last && !current) {
+      m_log->debug("Player: armor broke this round");
+      ret = true;
+    }
+
+    last = current;
+  }
+  return ret;
+}
+
 void Player::restoreHealth(int heal) {
   if (heal < 0 || ((m_health + heal) > CMaxHealth))
     m_health = CMaxHealth;
@@ -101,7 +143,7 @@ void Player::setGold(int gold) {
   m_inv->setGold(gold);
 }
 
-Item* Player::setActiveItem(Item *item) {
+Weapon* Player::setActiveItem(Weapon *item) {
   if (!item) {
     m_activeItem = getRandomItem();
   } else {
@@ -110,28 +152,37 @@ Item* Player::setActiveItem(Item *item) {
   return m_activeItem;
 }
 
-Item* Player::getActiveItem() {
+Weapon* Player::getActiveItem() {
   return m_activeItem;
 }
 
-void Player::addItem(Item *item) {
+void Player::addItem(Weapon *item) {
   m_inv->addItem(item);
 }
 
-int Player::loseItem(Item *item) {
+void Player::addArmor(Armor *armor) {
+  m_inv->addArmor(armor);
+}
+
+
+int Player::loseItem(Weapon *item) {
   return m_inv->removeItem(item);
 }
 
-Item* Player::getRandomItem() {
+Weapon* Player::getRandomItem() {
   return m_inv->getRandomItem();
 }
 
-LiList<Item>* Player::getItems() {
+LiList<Weapon>* Player::getItems() {
   return m_inv->getItems();
 }
 
-int Player::useItem(Item *item) {
-  Item *it = item;
+LiList<Stackable>* Player::getStackables() {
+  return m_inv->getStackables();
+}
+
+int Player::useItem(Weapon *item) {
+  Weapon *it = item;
   if (!it || !m_inv->checkItem(it)) it = m_activeItem;
   if (!it) return 0;
 
@@ -158,4 +209,9 @@ int Player::useItem(Item *item) {
   if (ret < 0) ret = 0;
 
   return ret;
+}
+
+int Player::useStackableItem(Stackable::stackableType_e type) {
+  m_log->debug("Player: using stackable item (%d)", type);
+  return m_inv->useStackable(type);
 }

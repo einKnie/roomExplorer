@@ -19,7 +19,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "roomExplorer.h"
-#include "item.h"
+#include "weapon.h"
+#include "armor.h"
 #include "monster.h"
 
 #define MAX_TEXT_LEN    80  ///< max length of room entry text
@@ -62,16 +63,19 @@ private:
   bool is_end;                ///< is end room
   bool found_end;             ///< flag set when user discovers end door
   bool has_item;              ///< room has an item
+  bool has_armor;
   bool has_gold;              ///< room has gold
   bool has_monster;           ///< room has a monster in it
   unsigned int gold;          ///< amount of gold in room
-  Item *item;                 /// item in room
+  Weapon *item;                 /// item in room
+  Armor *armor;
   Monster *monster;           /// monster in room
 
 public:
   static const unsigned int CFoundGold = 0x1;     ///< found gold flag
   static const unsigned int CFoundItem = 0x2;     ///< found item flag
-  static const unsigned int CFoundMonster = 0x04; ///< found monster flag
+  static const unsigned int CFoundArmor = 0x4;     ///< found armor flag
+  static const unsigned int CFoundMonster = 0x08; ///< found monster flag
 
   /// @brief Constructor
   /// @param[in] log logger
@@ -83,7 +87,8 @@ public:
   /// @param[in] item an item or NULL
   Room(Logger *log, const char *entry, bool is_end = false,
         bool has_gold = false, unsigned int gold = 0,
-        bool has_item = 0, Item *item = NULL,
+        bool has_item = 0, Weapon *item = NULL,
+        bool has_armor = 0, Armor *armor = NULL,
         bool has_monster = 0, Monster *monster = NULL);
 
   ~Room();
@@ -161,7 +166,17 @@ public:
   /// @return the item of this room
   /// @note this effectively removes the item from this room
   /// @todo think about item destruction
-  Item* getItem();
+  Weapon* getItem();
+
+  /// @brief Check if room has armor
+  /// @return true if room has armor
+  bool hasArmor();
+
+  /// @breif Retrieve the room's armor
+  /// @return the item of this armor
+  /// @note this effectively removes the armor from this room
+  /// @todo think about item destruction
+  Armor* getArmor();
 
   /// @brief Check if room has monster
   /// @return true if monster in room, false otherwise

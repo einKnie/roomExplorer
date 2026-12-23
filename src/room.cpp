@@ -25,7 +25,8 @@ bool operator==(const Room& lhs, const Room& rhs) {
 }
 
 Room::Room(Logger *log, const char *entry_text, bool is_end, bool has_gold,
-            unsigned int gold, bool has_item, Item *item, bool has_monster, Monster *monster) {
+            unsigned int gold, bool has_item, Weapon *item, bool has_armor, Armor *armor,
+            bool has_monster, Monster *monster) {
 
   no = nRooms;
   nRooms++;
@@ -43,6 +44,8 @@ Room::Room(Logger *log, const char *entry_text, bool is_end, bool has_gold,
   this->found_end = false;
   this->has_item = has_item;
   this->item = item;
+  this->has_armor = has_armor;
+  this->armor = armor;
   this->has_monster = has_monster;
   this->monster = monster;
   this->has_gold = has_gold;
@@ -109,8 +112,12 @@ Room::~Room() {
   east = NULL;
   west = NULL;
 
-  if (item) {
+  if (has_item && item) {
     delete item;
+  }
+
+  if (has_armor && armor) {
+    delete armor;
   }
 
   if (monster) {
@@ -301,6 +308,9 @@ unsigned int Room::look() {
   if (has_item) {
     ret |= CFoundItem;
   }
+  if (has_armor) {
+    ret |= CFoundArmor;
+  }
   if (has_gold && gold) {
     ret |= CFoundGold;
   }
@@ -314,10 +324,18 @@ unsigned int Room::look() {
   return ret;
 }
 
-Item* Room::getItem() {
+Weapon* Room::getItem() {
   if (has_item) {
     has_item = false;
     return item;
+  }
+  return NULL;
+}
+
+Armor* Room::getArmor() {
+  if (has_armor) {
+    has_armor = false;
+    return armor;
   }
   return NULL;
 }

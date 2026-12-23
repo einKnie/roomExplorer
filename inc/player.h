@@ -11,7 +11,7 @@
  *  | |____ >  <| |_) | | (_) | | |  __/ |
  *  |______/_/\_\ .__/|_|\___/|_|  \___|_|
  *              | | <einKnie@gmx.at>
- *              |_| v0.1
+ *              |_| v0.2
  *****************************************************************************/
 #ifndef _PLAYER_H_
 #define _PLAYER_H_
@@ -46,8 +46,8 @@ typedef struct mental {
 class Player : public Being {
 private:
 
-  Inventory *m_inv;          ///< player Inventory
-  Item * m_activeItem;       ///< currently used item
+  Inventory   *m_inv;         ///< player Inventory
+  Weapon      *m_activeItem;  ///< currently used item
 
   static const int  CMaxHealth            = 100;    ///< max player health
   static const int  CDefaultMentalHealth  = 0;      ///< default mental health
@@ -91,27 +91,43 @@ public:
   /// @brief Set the player's active item
   /// @return pointer to the active item
   /// @note if \a item is NULL, a random item is chosen from the inventory
-  Item* setActiveItem(Item* item = NULL);
+  Weapon* setActiveItem(Weapon* item = NULL);
 
   /// @brief Get a pointer to the current active item
-  Item * getActiveItem();
+  Weapon * getActiveItem();
 
   /// @brief Return list of items in inventory
-  LiList<Item>* getItems();
+  LiList<Weapon>* getItems();
+  LiList<Stackable>* getStackables();
 
   /// @brief Add an item to the player's inventory
-  void addItem(Item *item);
+  void addItem(Weapon *item);
+
+  /// @brief Add a new piece of armor to the player's inventory
+  void addArmor(Armor *armor);
+
+  bool didArmorBreakNow();
+
+  Armor *getArmor();
 
   /// @brief Remove an item from the player's inventory
-  int loseItem(Item *item);
+  int loseItem(Weapon *item);
 
   /// @brief Use an item from the player's inventory
   /// @return damage dealt
   /// @note if \a item is NULL, the current active item is used
-  int useItem(Item *item = NULL);
+  int useItem(Weapon *item = NULL);
+
+  /// @brief Take damage
+  /// @param [in] dmg raw damage value
+  /// @return actual damage taken
+  /// @note takes armor into account
+  int takeDamage(int dmg);
+
+  int useStackableItem(Stackable::stackableType_e type);
 
   /// @brief Return a pointer to a random item from the player's inventory
-  Item* getRandomItem();
+  Weapon* getRandomItem();
 
 };
 

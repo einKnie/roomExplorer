@@ -34,7 +34,9 @@ typedef enum {
   EQuit,
   ENextLevel,
   EScrollDown = EMoveSouth,
-  EScrollUp   = EMoveNorth
+  EScrollUp   = EMoveNorth,
+  EUseHealthItem = EFetchItem,
+  EUseRepairItem = ERunAway
 } action_e;   ///< user action enumeration
 
 // FIXME: order of items is very important atm

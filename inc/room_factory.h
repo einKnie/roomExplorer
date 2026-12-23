@@ -16,19 +16,18 @@
 #ifndef _ROOM_FAC_H_
 #define _ROOM_FAC_H_
 
-#include <list>
-#include <stdio.h>
-#include <unistd.h>
 #include "room.h"
 #include "lilist.h"
 #include "roomExplorer.h"
-#include "item.h"
-#include "monster.h"
+// #include <list>
+#include <stdio.h>
+#include <unistd.h>
 
 #define MAXRAND           100 ///< max rand
 #define GOLD_CHANCE       40  ///< change of gold in room
 #define GOLD_HIGH_CHANCE  20  ///< chance of high amount of gold in room
 #define ITEM_CHANCE       40  ///< chance of item in room
+#define ARMOR_CHANCE      40  ///< chance of item in room
 #define MONSTER_CHANCE    40  ///< chance of monster in room
 #define MAX_GOLD          20  ///< max amount of gold
 #define MAX_HIGH_GOLD     60  ///< max amount of gold if high gold amount
@@ -46,8 +45,10 @@ typedef struct roomSource {
   bool is_end;
   bool has_gold;
   bool has_item;
+  bool has_armor;
   unsigned int gold;
-  Item *item;
+  Weapon *item;
+  Armor *armor;
 
   roomSource *next;
   roomSource *prev;
@@ -64,13 +65,15 @@ typedef struct roomSource {
     prev = NULL;
   }
 
-  roomSource(const char *entry, const char *exit, bool is_end, bool has_gold, unsigned int gold, bool has_item, Item *item) {
+  roomSource(const char *entry, const char *exit, bool is_end, bool has_gold, unsigned int gold, bool has_item, Weapon *item, bool has_armor, Armor* armor) {
     strncpy(onentry, entry, MAX_TEXT_LEN);
     this->has_item = has_item;
+    this->has_armor = has_armor;
     this->is_end = is_end;
     this->has_gold = has_gold;
     this->gold = gold;
     this->item = item;
+    this->armor = armor;
 
     next = NULL;
     prev = NULL;

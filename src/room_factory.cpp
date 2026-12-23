@@ -18,6 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "armor.h"
+
 static const char* const roomTexts[] = {
   "A room",
   "Another room",
@@ -74,9 +76,11 @@ int RoomFactory::generateRooms() {
     const char *entry;
     bool has_gold = false;
     bool has_item = false;
+    bool has_armor = false;
     bool has_monster = false;
     unsigned int gold = 0;
-    Item *item = NULL;
+    Weapon *item = NULL;
+    Armor *armor = NULL;
     Monster *monster = NULL;
     bool is_end = false;
 
@@ -100,9 +104,16 @@ int RoomFactory::generateRooms() {
     // 3 get item
     has_item = (rand() % MAXRAND) < ITEM_CHANCE;
     if (has_item) {
-      item = new Item(m_log);
+      item = new Weapon(m_log);
     }
     m_log->debug("got %sitem (%s)", has_item ? "" : "no ", has_item ? item->name : "none");
+
+    // 3.5 get armor
+    has_armor = (rand() % MAXRAND) < ARMOR_CHANCE;
+    if (has_armor) {
+      armor = new Armor(m_log);
+    }
+    m_log->debug("got %sarmor (%s)", has_armor ? "" : "no ", has_armor ? armor->name : "none");
 
     // 4 add monster
     has_monster = (rand() % MAXRAND) < MONSTER_CHANCE;
@@ -118,7 +129,7 @@ int RoomFactory::generateRooms() {
     }
 
     // add new room source to room list
-    m_room_list->add(new Room(m_log, entry, is_end, has_gold, gold, has_item, item, has_monster, monster));
+    m_room_list->add(new Room(m_log, entry, is_end, has_gold, gold, has_item, item, has_armor, armor, has_monster, monster));
   }
 
   return 1;

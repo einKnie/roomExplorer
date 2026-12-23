@@ -35,8 +35,8 @@
 
   static const int CMaxRand           = 100;
   static const int CModLikelyhoodBase = 80;
-  static const int CModLikelyhoodInc  = 40;
-  static const int CMaxMods           = 2;
+  static const int CModLikelyhoodInc  = 20;
+  static const int CMaxMods           = 6;
 
 #endif
 

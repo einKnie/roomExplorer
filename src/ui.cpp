@@ -197,7 +197,7 @@ void MazeUI::showScreen(int type, void *data) {
     if (!data) return;
       createInvField((unsigned int*)data);
       sprintf(descr,    "Inventory");
-      sprintf(controls, "Close i/enter");
+      sprintf(controls, "Close i/enter%sEat e%sUse r", m_sep, m_sep);
       sprintf(infobar,  "health: %3d", m_player->getHealth());
       sprintf(infobar2, "gold: %3d", m_player->getGold());
       field = m_inventoryField;
@@ -447,16 +447,77 @@ void MazeUI::createInvField(unsigned int *startIdx) {
 
 void MazeUI::writeItemList() {
 
-  LiList<Item> *list = m_player->getItems();
+  LiList<Weapon> *list = m_player->getItems();
+  LiList<Stackable> *stack = m_player->getStackables();
+  Armor *armor = m_player->getArmor();
   unsigned int i = 0;
 
-  int  stats_len = strlen(m_itemStats);
+  int stats_len = strlen(m_itemStats);
   unsigned int max_text_len = m_invWidth - stats_len - strlen(m_sep);
   unsigned int max_name_len = max_text_len - 1; // to account for space at line start
 
   memset(m_itemList, 0, sizeof(m_itemList));
 
-  for (Item *it = list->Head(); it != NULL; it = list->Next()) {
+  if (armor != NULL) {
+    char lines[CMaxSplitLines][CMaxInvWidth] = {'\0'};
+    sprintf(lines[0], "%s", armor->represent());
+    unsigned int len = max_name_len;
+    int n = 1;
+
+    if (strlen(lines[0]) > max_name_len -1) {
+      n = CMaxSplitLines;
+      splitLine(lines[0], lines, len, &n);
+    }
+
+    int row = --n;
+    while (row) {
+      m_log->debug("printing name line %d of length %d", n - row, strlen(lines[n - row]));
+      sprintf(m_itemList[i++], " %s%*.*s",
+              lines[n - row],
+              0, int(m_invWidth - strlen(lines[n - row]) - 1), m_space);
+      row--;
+    }
+
+    // last line with stats
+    m_log->debug("printing last line with stats: line %d", n);
+    sprintf(m_itemList[i++], " %s%*.*s%s%3d%s%4d%s%3d%*.*s",
+              lines[n],
+              0, int(max_name_len - strlen(lines[n])), m_space,
+              m_sep, armor->Defense(), m_sep, armor->Mood(), m_sep, armor->Health(),
+              0, int(stats_len - (2 * strlen(m_sep)) - 10), m_space);
+
+  } else {
+    sprintf(m_itemList[i++], "Naked as a shaved rat%*.*s", max_name_len-21, max_name_len-21, m_space);
+  }
+
+  // add empty line between armor and stackables
+  if (i > 0) {
+    sprintf(m_itemList[i++], "%*.*s", max_name_len, max_name_len, m_space);
+  }
+
+  m_log->debug("generating inv entries for stackables...");
+  m_log->debug("%d stackables found", stack->Size());
+  for (Stackable *it = stack->Head(); it != NULL; it = stack->Next()) {
+    if (it->getCnt() > 0) {
+      m_log->debug("Found stackable: %s", it->getName());
+      // add line for stackable
+      char *name = it->represent();
+      sprintf(m_itemList[i++], " %s%*.*s%s%3d%s%4d%s%3d%*.*s",
+                name,
+                0, int(max_name_len - strlen(name)), m_space,
+                m_sep, 0, m_sep, 0, m_sep, 0,
+                0, int(stats_len - (2 * strlen(m_sep)) - 10), m_space);
+    } else {
+      m_log->debug("no items of type %s in inventory", it->getName());
+    }
+  }
+
+  // add empty line between stackables and items
+  if (i > 0) {
+    sprintf(m_itemList[i++], "%*.*s", max_name_len, max_name_len, m_space);
+  }
+
+  for (Weapon *it = list->Head(); it != NULL; it = list->Next()) {
 
     m_log->debug("Generating entry for %s", it->represent());
 
