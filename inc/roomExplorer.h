@@ -43,6 +43,14 @@
           secons tier: better stuff, more stats gain/loss etc...
           (this way, we could aso ensure that ownership attribute is always first for grammar reasons)
 
+  - armor! add armor, leads to different damage reduction etc., maybe even buffs/nerfs
+    -> a few ideas:
+      + 'armor', i.e. your clothes. cannot be changed, you wear what you wear, but
+        it can be repaired (up to original damage reduction) or improved (above original damage reduction)
+        you may find repair/improvement items randomly in rooms (i.e. sewing kit for repairs, cloth for improvements)
+      + change current item class: a base item class that can also be used for armor (itemstate)
+        and a weapon class and armor class that inherit from it
+      + also add stackable class: stackable items like food, repair items, etc
 */
 
 #endif
